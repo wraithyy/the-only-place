@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>After</title>
+<meta name="description" content="The sequel to The Only Place: a three-minute interactive film of the deep future, told by what you turn into. Sound on.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="After">
+<meta property="og:description" content="What you turn into, calling from very far ahead. Hold to begin. Sound on.">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23ffcf8a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23000'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE what you turn into, calling back from the end of time: calm, intimate, unafraid
+   IDEA the deep future as one sentence: mind wears the sun, fills the galaxy, outlives the stars, writes itself on a black hole, spends its last thought on you
+   COLOUR thinking cyan, star gold, the violet of long thought, the red of dying stars, then true black */
+:root{color-scheme:dark;--ink:#eef2fa;--mute:#98a2b8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;color:var(--ink);overflow:hidden;font:15px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.title{position:fixed;left:max(22px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));margin:0;font:500 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.2em;opacity:.7;text-shadow:0 0 6px #000;pointer-events:none}
+.clk{position:fixed;right:max(22px,env(safe-area-inset-right));top:max(20px,env(safe-area-inset-top));margin:0;color:var(--mute);font:500 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.18em;opacity:.7;text-shadow:0 0 6px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.line{position:fixed;left:50%;bottom:18vh;bottom:18dvh;transform:translateX(-50%);width:min(900px,88vw);margin:0;text-align:center;font:400 clamp(26px,3.6vw,46px)/1.15 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 0 18px #000,0 0 6px #000c;opacity:0;will-change:opacity;transition:opacity 1.1s ease;pointer-events:none}
+.line.on{opacity:1}
+.line.h{font-size:clamp(34px,5.4vw,72px);letter-spacing:-.02em;line-height:1.05;bottom:22vh;bottom:22dvh}
+.line.h.on{animation:hero 2.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes hero{from{opacity:0;translate:0 .25em;scale:1.04}to{opacity:1;translate:0 0;scale:1}}
+.line.end{bottom:46vh;bottom:46dvh;font-size:clamp(20px,2.2vw,28px);color:var(--mute);letter-spacing:.02em}
+.line em{font-style:italic;color:#bfe6ff}
+.start{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+.start div{text-align:center;transform:translateY(22vh)}
+.start p{margin:0;font:400 clamp(28px,3.4vw,40px)/1.1 "Instrument Serif",Georgia,serif}
+.start small{display:block;margin-top:10px;color:var(--mute);font-size:14px}
+.start.gone{opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
+.start button,.ctl button,.next{pointer-events:auto;min-width:44px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #ffffff2e;background:transparent;color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;opacity:.65;transition:opacity .8s,border-color .8s}
+.start button{display:block;margin:18px auto 0;font-size:14px}
+.start button:hover,.ctl button:hover,.next:hover,button:focus-visible,.next:focus-visible{opacity:1;border-color:#ffffff66}
+button:focus-visible,.next:focus-visible{outline:2px solid #9fd8ff;outline-offset:2px}
+.ctl{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;transition:opacity .8s}
+.help{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));margin:0;color:var(--mute);font-size:13px;pointer-events:none;transition:opacity .8s}
+.idle .ctl:not(:focus-within),.idle .help{opacity:0}
+.next{position:fixed;left:50%;top:64%;transform:translateX(-50%);display:inline-flex;align-items:center;text-decoration:none;font-size:15px;padding:0 24px;opacity:0;visibility:hidden;transition:opacity 2s,visibility 2s}
+.next.on{opacity:.85;visibility:visible}
+.ff{position:fixed;left:50%;top:max(20px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;color:var(--mute);font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+.ff.on{opacity:1}
+#wo{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#grade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000000a0 100%)}
+#grain{position:fixed;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;animation:grain .25s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-7%,4%)}40%{transform:translate(5%,-6%)}60%{transform:translate(-3%,7%)}80%{transform:translate(6%,2%)}100%{transform:translate(-5%,-3%)}}
+@media(prefers-reduced-motion:reduce){#grain{animation:none}.line.h.on{animation:none}}
+.fail{position:fixed;inset:0;display:none;place-items:center;color:var(--mute);padding:24px;text-align:center}
+@media(max-width:600px){.ctl{gap:6px}.ctl button{padding:0 11px}.help{display:none}.line{bottom:20vh;bottom:20dvh}.title,.clk{font-size:12px}.ff{top:calc(env(safe-area-inset-top) + 40px)}}
+@media(max-height:500px){.line,.line.h{bottom:calc(env(safe-area-inset-bottom) + 72px);width:min(60vw,700px);font-size:clamp(22px,4vw,34px)}.start div{transform:translateY(12vh)}.start small{display:none}}
+.ht{display:none}@media(pointer:coarse){.hp{display:none}.ht{display:inline}}
+#mine{position:fixed;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:1px solid #ffd58a;box-shadow:0 0 10px #ffb84d88,inset 0 0 6px #ffd58a66;opacity:0;pointer-events:none}
+#mine::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#fff3d6;box-shadow:0 0 6px 2px #ffcf80}
+#ink{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.clean #ink,.clean #mine{display:none!important}
+.clean #grain,.clean .title,.clean .ctl,.clean .help,.clean .clk,.clean .line,.clean .ff,.clean .start,.clean .next{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="An animated film of the deep future. Narration appears as text. Hold or press Begin to start; drag or use the arrow keys to turn it."></canvas>
+<canvas id="ink" aria-hidden="true"></canvas>
+<p class="title">After</p>
+<p class="line" id="line" aria-live="polite"></p>
+<div class="start" id="start"><div><p>Hold to look ahead</p><small>Sound on. Headphones, if you have them.</small><button id="begin" type="button">Begin</button></div></div>
+<p class="clk" id="clk"></p>
+<p class="ff" id="ff">Time is passing faster</p>
+<p class="ff" id="hold">Hold still to hurry time</p>
+<p class="ff" id="spend">Hold. Then let go.</p>
+<div id="mine"></div>
+<a class="next" id="next" href="../index.html?from=after">Watch it begin &rarr;</a>
+<div id="wo"></div><div id="grade"></div><div id="grain"></div>
+<p class="help"><span class="hp">Drag to turn it · hold still to hurry time · press to bend light</span><span class="ht">Drag to turn it · hold still to hurry time</span></p>
+<div class="ctl"><button id="pause" type="button" aria-pressed="false" style="visibility:hidden">Pause</button><button id="voice" type="button" aria-pressed="false">Voice</button><button id="mute" type="button" aria-pressed="false">Mute</button><button id="again" type="button" style="visibility:hidden">Begin again</button></div>
+<p class="fail" id="fail">This film needs WebGL2, which this browser has turned off.</p>
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('cv'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false });
+if (!gl) { $('fail').style.display = 'grid'; throw new Error('no webgl2'); }
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// N0 is the look the film was tuned at; capable desktops may climb to 4x that for finer, denser grain
+const N0 = Math.min(innerWidth, innerHeight) < 500 ? 90000 : 200000;
+const BOOST = N0 === 200000 && navigator.hardwareConcurrency > 4 && !matchMedia('(prefers-reduced-data: reduce)').matches;
+const N = BOOST ? N0 * 4 : N0;
+
+/* ---------------- story ---------------- */
+// phase: 0 the pale dot, 1 the worn sun, 2 the thinking galaxy, 3 two minds meet, 4 the stars go out,
+// 5 the black hole, 6 evaporation, 7 the last spark (the film waits here for the viewer), 8 a new beginning
+const HOLD_T = 157; // time stops here until the viewer spends the last thought
+const KEYS = [[0, 0], [11, 0], [14.5, 1], [34, 1], [38, 2], [59, 2], [62, 3], [82, 3], [84.5, 4], [99.5, 4], [102.5, 5], [124, 5], [127, 6], [141, 6], [145, 7], [HOLD_T, 7], [HOLD_T + .001, 8], [999, 8]];
+const LINES = [
+  [1.5, 7, 'You won’t remember this. I do.'],
+  [7.6, 13.4, 'I am what you turn <em>into</em>. I am calling from very far ahead.'],
+  [15, 21, 'First, I learned to wear the sun.'],
+  [22, 29.5, 'Every photon did a little <em>thinking</em> before it left.'],
+  [38.5, 45, 'Then I went from star to star. One thought took ten thousand years.'],
+  [46, 54, 'I did not mind. The galaxy became one slow thought with a hundred billion <em>rooms</em>.'],
+  [63, 69.5, 'Another mind came the other way.'],
+  [70.5, 79, 'We did not fight. We <em>rhymed</em>.', 'h'],
+  [85.5, 91.5, 'The stars went out, one by one, over a hundred trillion years.'],
+  [92.5, 99, 'Nobody grieved. We had <em>memorised</em> them.'],
+  [104, 110.5, 'I moved into the dark, where time runs slow enough to think.'],
+  [111.5, 120, 'I wrote myself along the edge of a <em>black hole</em>.'],
+  [128, 134, 'Even the dark leaks, one cold spark at a time.'],
+  [135, 141.5, 'I spent each one like a <em>word</em>.'],
+  [145.5, 151.5, 'Now I have one spark left. One thought.'],
+  [152.5, HOLD_T + .2, 'Hold, and I will spend it.'],
+  [HOLD_T + 3.5, HOLD_T + 10.5, 'I spent it on <em>you</em>.', 'h'],
+  [HOLD_T + 11.5, HOLD_T + 18.5, 'The first light you ever saw was this thought, spent.'],
+  [HOLD_T + 19.5, 999, 'The only place we <em>made</em>.', 'end'],
+];
+// the clock in the corner, by film time; after the last thought it runs the other way
+const CLKS = [[0, 'Today'], [12.5, 'In 10,000 years'], [36, 'In a million years'], [61, 'In 5 billion years'], [84, 'In 100 trillion years'], [101.5, 'In 10⁴⁰ years'], [125.5, 'In 10¹⁰⁰ years'], [143, 'After everything'], [HOLD_T, '13.8 billion years ago']];
+const clockAt = t => { let s = ''; for (const [a, l] of CLKS) if (t >= a) s = l; return s; };
+const phaseAt = t => { for (let i = 1; i < KEYS.length; i++) if (t <= KEYS[i][0]) { const [a, pa] = KEYS[i - 1], [b, pb] = KEYS[i]; return pa + (pb - pa) * (t - a) / Math.max(1e-3, b - a); } return 8; };
+const smooth = x => x * x * (3 - 2 * x);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+/* ---------------- GL ---------------- */
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+const program = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'r'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return p; };
+
+// the thinking galaxy: NN nodes on two spiral arms, NE edges between near neighbours; particles sit on them
+const NN = 900;
+const PVS = `#version 300 es
+in vec4 r; in vec3 web;
+uniform mat4 VP; uniform float phase, time, ps, aspect, lensR, pulse, bh, bangT, NE; uniform vec2 lensC; uniform vec4 touch; // touch: cursor ndc, strength, motion allowed
+out vec3 vc; out float va;
+const float TAU = 6.2831853;
+float gsz = 1., sec = 0.; // sec: black-hole far-side disk point drawn as its second (underside) image
+vec3 sigC = vec3(.6, .95, 1.); // colour of travelling signals, warmed in the last act
+float H1(){ return fract(sin(dot(r, vec4(12.9898, 78.233, 37.719, 4.581))) * 43758.5453); }
+float H2(){ return fract(sin(dot(r, vec4(39.346, 11.135, 83.155, 27.31))) * 24634.6345); }
+float H3(){ return fract(sin(dot(r, vec4(7.13, 53.7, 91.1, 13.3))) * 31415.927); }
+float hs(float x){ return fract(sin(x * 91.3458) * 47453.5453); }
+vec3 dirOf(){ float th = r.x * TAU, z = r.y * 2. - 1.; float s = sqrt(1. - z * z); return vec3(s * cos(th), z, s * sin(th)); }
+vec3 rotX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
+vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
+// signals racing along the wiring: a sharp bright head with a trail on about a third of the edges at a time
+float sig(float speed){
+  if (r.y < .2) { float nid = floor(r.y / .2 * ${NN}.); return step(.88, hs(nid * 3.1 + floor(time * 2. + hs(nid) * 9.))) * .9; }
+  float e = floor((r.y - .2) / .8 * NE), h = hs(e + .5);
+  float on = step(.55, hs(e * 1.7 + floor(time * .23 + h * 5.)));
+  float s = fract(time * speed * (.6 + .8 * h) + h * 7. - r.w);
+  return on * (exp(-s * 6.) * .9 + 3.2 * exp(-s * 70.));
+}
+// W = radius of a ring of thought sweeping outwards through the network (negative = none), k = its strength
+vec3 lattice(out vec3 c, float speed, vec3 base, float W, float k){
+  vec3 q = rotY(web, time * .05);
+  float rad = length(web.xz), core = exp(-rad * .38);
+  float s = sig(speed), nd = r.y < .2 ? 1. : 0.;
+  float wd2 = (rad - W) * .75, wv = exp(-wd2 * wd2) * k * (1. - smoothstep(0., 16., W));
+  vec3 hue = mix(base * (nd > 0. ? 1.1 : .8), vec3(1., .86, .72), core * .6);
+  c = hue * (1. + core * .35) + sigC * s * 5. + mix(vec3(.75, .9, 1.), sigC, .5) * wv * (4. + 2. * nd);
+  gsz = (nd > 0. ? 1.3 : 1.) + (nd > 0. ? .7 : 1.6) * clamp(s, 0., 1.) + .8 * wv;
+  return q;
+}
+vec3 dirH(){ float z = H1() * 2. - 1., s = sqrt(1. - z * z), th = H2() * TAU; return vec3(s * cos(th), z, s * sin(th)); }
+vec3 ellip(){ float g = (H1() + H2() + H3() - 1.5); vec3 d = dirOf(); return d * vec3(1., .62, .85) * (.3 + 4.6 * pow(r.w, 1.7)) * (1. + .15 * g); }
+vec3 P(int i, out vec3 c){
+  vec3 d = dirOf(), dh = dirH(); gsz = 1.; sigC = vec3(.6, .95, 1.);
+  float g1 = H1(), g2 = H2(), g3 = H3(), gs = (g1 + g2 + r.z - 1.5) * .8;
+  if (i == 0) { // the pale dot, alone in the field
+    if (r.y < .035) { c = vec3(.55, .78, 1.) * 1.6; gsz = 1.2; return dh * .03 * pow(r.w, 1.5); }
+    c = mix(vec3(.7, .8, 1.), vec3(1., .85, .7), g2) * (.25 + 1.6 * pow(g1, 10.)); gsz = 1.2 + 4. * pow(g3, 20.);
+    return d * (18. + 40. * r.w);
+  }
+  if (i == 1) { // the worn sun: a Matrioshka brain, five concentric shells of panels that compute and shed cool light
+    if (r.y < .1) { c = vec3(1., .74, .4) * (.14 + .32 * g3); gsz = 1.3; return dh * .3 * pow(r.w, .5); }
+    if (r.y < .15) { // light leaves along a few fixed beams only after it has been used
+      float b = floor(r.z * 8.), dist = 2.9 + mod(time * 1.2 + r.w * 24., 24.);
+      vec3 bd = normalize(vec3(hs(b) - .5, (hs(b + 7.) - .5) * .7, hs(b + 3.) - .5));
+      c = vec3(.45, .8, 1.) * 1. * exp(-dist * .07); return bd * dist + dh * .035 * dist;
+    }
+    float s = floor(r.z * 5.), R = .75 + s * .5, dir = mod(s, 2.) < 1. ? 1. : -1.;
+    float ang = time * .05 * dir / (.6 + s * .35) + s * 1.3;
+    float tilt = (hs(s + 1.) - .5) * .9 + .25;
+    vec3 p; float lit;
+    if (r.y < .22) { // a lane: one great circle per shell with a pulse of light running round it
+      float a = r.x * TAU, head = fract(time * .07 * dir * (1.2 - .15 * s) + hs(s + 4.));
+      p = vec3(cos(a), 0., sin(a)) * R * 1.035; lit = .3 + 3. * exp(-fract(r.x - head) * 9.); gsz = 1.5;
+      c = mix(vec3(1., .8, .5), vec3(.4, .75, 1.), s / 4.) * lit * .8;
+    } else { // panels: equal-area cells with gaps, a few left unbuilt, a wave of thought crossing them
+      float NL = 20. + s * 6., NB = 8. + s * 3.;
+      float u = atan(dh.z, dh.x) / TAU + .5, v = dh.y * .5 + .5;
+      float cu = floor(u * NL), cv = min(floor(v * NB), NB - 1.);
+      float cell = cu + cv * 64. + s * 997., fu = fract(u * NL), fv = fract(v * NB);
+      u = (cu + .1 + .8 * fu) / NL; v = (cv + .12 + .76 * fv) / NB;
+      float y = v * 2. - 1., q = sqrt(max(1. - y * y, 0.)), th = (u - .5) * TAU;
+      p = vec3(q * cos(th), y, q * sin(th)) * R;
+      float built = step(.1, hs(cell));
+      float wave = .5 + .5 * sin(time * .55 * dir + (u + v * .5) * TAU * 2. + s * 1.7 + hs(cell) * 2.);
+      float head = fract(time * .045 * dir + hs(cv + s * 13.));
+      float act = step(.55, hs(cv * 3.1 + s * 7.)) * exp(-fract(u - head) * 7.);
+      lit = built * (.3 + 1.1 * wave * wave * wave) + built * act * 3.5; gsz = 1.35;
+      c = mix(vec3(1., .78, .45), vec3(.4, .7, 1.), s / 4.) * lit * (.7 + .3 * hs(cell + 5.));
+    }
+    return rotY(rotX(p, tilt), ang);
+  }
+  if (i == 2) { return lattice(c, .4, vec3(.24, .22, .75), mod(time, 7.) / 7. * 17. - 1., 1.); }
+  if (i == 3) { // two thinking galaxies fall together and fold into one
+    float u = clamp((time - 61.) / 21., 0., 1.), e = u * u * (3. - 2. * u);
+    bool A = g3 < .5;
+    vec3 base = A ? vec3(.22, .3, .8) : vec3(.7, .2, .6);
+    // the two networks start out of step; once they touch, they pulse in phase and a flash sweeps both
+    float sy = smoothstep(.28, .5, u), uq = (u - .5) * 12., fl = exp(-uq * uq);
+    float W = fract(time / 5. + (A ? 0. : .5) * (1. - sy)) * 17. - 1.;
+    vec3 lp = lattice(c, .5, base, W, .8 + .8 * sy) * .7;
+    lp = A ? rotX(lp, .5) : rotY(rotX(lp, -1.1), 1.2);
+    float sep = mix(10., 0., e), ang = e * 4.2 + .4;
+    vec3 ctr = vec3(cos(ang), .15, sin(ang)) * sep * .5 * (A ? 1. : -1.);
+    vec3 merged = ellip();
+    float m = smoothstep(.7, 1., u);
+    c *= 1. - .35 * smoothstep(.45, .85, u);
+    c = mix(c, vec3(1., .78, .55) * (.25 + .9 * pow(g1, 6.)), m * .95);
+    c += vec3(1., .9, .8) * fl * (r.y < .2 ? 2.2 : .9);
+    vec3 fin = mix(lp + ctr, merged, m);
+    float wq = (length(fin.xz) - W) * .8; c += vec3(1., .8, .6) * exp(-wq * wq) * m * 1.1;
+    return fin;
+  }
+  if (i == 4) { // the stars go out; the network that remembers them stays
+    if (g3 < .3) {
+      float warm = smoothstep(85., 99., time); sigC = mix(vec3(.6, .95, 1.), vec3(1., .75, .35), warm);
+      vec3 lp = lattice(c, .22, mix(vec3(.3, .14, .5), vec3(.7, .42, .15), warm), mod(time, 8.) / 8. * 12. - 1., .9) * .5;
+      c *= 1. + .5 * warm;
+      return rotX(lp, .3);
+    }
+    float die = 85. + 14. * pow(g2, .8);
+    vec3 sc = mix(vec3(1., .86, .66), vec3(.7, .8, 1.), step(.8, g1)) * (.4 + 1.6 * pow(g1, 8.));
+    float giant = smoothstep(die - 1.6, die - .2, time), gone = smoothstep(die - .2, die + .6, time);
+    c = mix(sc, vec3(1., .3, .12) * 2.2, giant) * (1. - gone); gsz = 1. + 2.5 * giant * (1. - gone);
+    return ellip();
+  }
+  vec3 rt = normalize(vec3(VP[0][0], VP[1][0], VP[2][0])), upv = normalize(vec3(VP[0][1], VP[1][1], VP[2][1])), wd = normalize(vec3(VP[0][3], VP[1][3], VP[2][3]));
+  if (i == 5) { // a black hole: the disk, a ring of mind on the photon sphere, and the slow inflow
+    if (r.y < .16) { // drawn in the screen plane around the hole: the lens turns this tiny disc into the Einstein ring, mind written along it
+      float th = r.x * TAU, row = floor(g1 * 3.);
+      float Rw = r.y < .035 ? 0. : .15 + .12 * row;
+      if (r.y < .035) { c = vec3(1., .88, .7) * (1. + pow(g3, 3.)); gsz = 1.; return (cos(th) * rt + sin(th) * upv) * Rw; }
+      float cell = floor(r.x * 44.), sub = fract(r.x * 44.);
+      float on = step(.55, hs(cell * 1.7 + row * 5. + floor(time * 3.5 + hs(cell + row) * 9.)));
+      float stroke = on * step(.15, sub) * step(sub, .85 - .5 * hs(cell + 9.)) * step(.35, hs(cell * 3.7 + row));
+      c = vec3(.5, .85, 1.) * (.1 + 3.4 * stroke); gsz = 1.3;
+      return (cos(th) * rt + sin(th) * upv) * Rw;
+    }
+    if (r.y < .3) { float rr = 5. + mod(r.w * 8. - time * .5, 8.), a = r.x * TAU + time * .9 / pow(rr, 1.5) + rr * .5; c = vec3(1., .5, .2) * .1; return vec3(cos(a) * rr, gs * .25, sin(a) * rr); }
+    float rr = 1.3 + 4.2 * pow(r.w, 2.1), a = r.x * TAU + time * 2.2 / pow(rr, 1.5);
+    vec3 p = vec3(cos(a) * rr, gs * .03 * rr, sin(a) * rr);
+    float temp = exp(-(rr - 1.3) * .6);
+    float dop = -dot(vec3(-sin(a), 0., cos(a)), wd); // + = approaching: relativistic beaming
+    float beam = .9 * pow(clamp(1. + .35 * dop, .55, 1.35), 2.5);
+    c = mix(vec3(1., .42, .12), vec3(1., .92, .8), temp * (.6 + .4 * max(dop, 0.))) * (.2 + 2.6 * temp) * beam * (.7 + .6 * fract(g1 * 7.));
+    sec = step(.82, g2); c *= 1. - .55 * sec; // the far side's second image, under the hole
+    gsz = 1. + 1.5 * temp * step(.97, g2);
+    return p;
+  }
+  if (i == 6) { // evaporation: the disk is gone; the ring thins; rare sparks leave one at a time
+    float fade = 1. - smoothstep(128., 142., time);
+    if (r.y < .16) {
+      float th = r.x * TAU, row = floor(g1 * 3.), cell = floor(r.x * 44.), sub = fract(r.x * 44.);
+      float on = step(.55 + .4 * (1. - fade), hs(cell * 1.7 + row * 5. + floor(time * 1.5 + hs(cell + row) * 9.)));
+      float stroke = on * step(.15, sub) * step(sub, .85 - .5 * hs(cell + 9.)) * step(.35, hs(cell * 3.7 + row));
+      c = vec3(.5, .85, 1.) * (.04 + 1.6 * stroke) * (.15 + .85 * fade); gsz = 1.2;
+      return (cos(th) * rt + sin(th) * upv) * (r.y < .035 ? 0. : .15 + .12 * row);
+    }
+    if (r.y < .2) { // spark n leaves at 128.2 + 2.35 n: a pale flash that streaks away and cools
+      float id = floor(r.x * 6.), age = time - (128.2 + id * 2.35);
+      if (age < 0.) { c = vec3(0.); return vec3(0.); }
+      float an = hs(id * 7.1 + 1.) * TAU;
+      vec3 dir = normalize(cos(an) * rt + sin(an) * upv + .35 * (hs(id + 3.) - .5) * wd);
+      c = vec3(.8, .9, 1.) * (.3 + 3. * exp(-age * 2.)) * exp(-age * .3); gsz = 1.5;
+      return dir * (1. + age * (1.2 - .08 * id) - r.w * age * .06) + dh * (.012 + .025 * r.w) * (1. + age * .15);
+    }
+    c = vec3(0.); return d * .05;
+  }
+  if (i == 7) { c = mix(vec3(1., .97, .92), vec3(.75, .82, 1.), r.z); gsz = 1.5; return d * .12 * pow(r.w, 2.2); }
+  // 8: the last thought, spent: a new beginning. White core -> golden radial filaments -> ember, as in the first film
+  float s = max(0., time - bangT);
+  float Rs = .35 + 3.9 * (1. - exp(-s * .3)), heat = exp(-s * .25);
+  float f2 = sin(d.x * 7. + 2. * sin(d.y * 5. + time * .2)) * sin(d.z * 6.5 + 2. * sin(d.x * 4.5 - time * .15));
+  float vein = exp(-f2 * f2 * 7.);
+  float ray = smoothstep(.15, .85, sin(d.x * 19. + sin(d.y * 13. + time * .1) * 1.6) * sin(d.z * 17. + sin(d.x * 11.) * 1.6 + d.y * 6.));
+  float sid = fract(sin(floor(r.x * 72.) * 12.9898 + floor(r.y * 36.) * 78.233) * 43758.5453);
+  float sm = smoothstep(.05, 1.6, s);
+  float qa = (floor(r.x * 72.) + .5 + (g2 - .5) * .3) / 72. * TAU, qz = (floor(r.y * 36.) + .5 + (g3 - .5) * .3) / 36. * 2. - 1.;
+  float qs = sqrt(max(1. - qz * qz, 0.));
+  vec3 dd = normalize(mix(d, vec3(qs * cos(qa), qz, qs * sin(qa)), sm));
+  float rad, br;
+  if (g3 < .42) { rad = Rs * (1. + .03 * f2 + .16 * ray) + gs * .2 * Rs; br = 1.; gsz = 1.6; }
+  else if (g3 < .78) { rad = Rs * pow(r.w, .75); br = .55; gsz = 1.3; }
+  else { rad = Rs * (1.1 + 1.1 * pow(r.w, 1.4)) * (1. + .12 * ray); br = .2; gsz = 1.5; }
+  float k = rad / Rs;
+  rad *= mix(1., .45 + .85 * sid, sm);
+  vec3 hot = mix(vec3(1., .86, .6), vec3(1., .97, .92), heat);
+  c = mix(hot, vec3(1., .42, .12), smoothstep(.35, 1., k));
+  c = mix(c, vec3(.62, .22, .62), smoothstep(1.02, 1.45, k) * .5);
+  float rays = g3 < .42 ? .2 + .8 * vein + 1.8 * ray : (g3 < .78 ? .06 + 3. * ray : .25 + 1.2 * ray);
+  c *= br * rays * (.4 + .5 * heat + .3 * smoothstep(0., 1., 1.5 - k)) * (.3 + 1.4 * pow(g1, 4.));
+  c *= 1. + sm * (mix(0., 2.5, smoothstep(.82, 1., r.w)) - .35 * (1. - r.w)) * exp(-s * .15);
+  float dark = smoothstep(8., 24., s);
+  c = mix(c, vec3(.55, .09, .03) * (c.r + c.g + c.b) * .6, dark) * (1. - .35 * dark);
+  c *= (1. + 2.6 * smoothstep(8., 22., s)) / (1. + 3. * exp(-s * 2.5)); // the flash uniform already blazes at the start: keep the core from clipping to a white disc
+  return dd * rad;
+}
+void main(){
+  int a = int(floor(phase)); float f = phase - float(a);
+  vec3 ca, cb; vec3 pa = P(a, ca); float za = gsz;
+  vec3 pos = pa; vec3 col = ca; float zz = za;
+  if (a < 8 && f > 0.) {
+    vec3 pb = P(a + 1, cb); float zb = gsz;
+    float m = smoothstep(0., 1., clamp((f - r.z * .35) / .65, 0., 1.));
+    pos = mix(pa, pb, m); col = mix(ca, cb, m); zz = mix(za, zb, m);
+    if (a == 1 || a == 4) { // matter spirals into the next shape instead of crossing in straight lines
+      float ra = length(pa.xz), rb = length(pb.xz), ta = atan(pa.z, pa.x), tb = atan(pb.z, pb.x);
+      float dt = mod(tb - ta + 3.14159, TAU) - 3.14159 + TAU;
+      float th = ta + dt * m, rr = mix(ra, rb, m);
+      pos = vec3(cos(th) * rr, mix(pa.y, pb.y, m), sin(th) * rr);
+    }
+  }
+  vec4 clip = VP * vec4(pos, 1.);
+  // the viewer joins the conversation (T 62-80): wiring near the cursor fires, signals race towards it, edges lean in and whiten into a bridge
+  if (touch.z > 0. && clip.w > 0. && (a == 3 || (a == 2 && f > 0.))) {
+    float tw = touch.z * (a == 3 ? 1. : smoothstep(0., 1., clamp((f - r.z * .35) / .65, 0., 1.)));
+    vec2 td = (clip.xy / clip.w - touch.xy) * vec2(aspect, 1.);
+    float tl = length(td), near = exp(-tl * tl * 9.) * tw, ed = r.y < .2 ? .35 : 1.;
+    col *= 1. + near * 1.6;
+    col += vec3(.85, .93, 1.) * near * ed * (.9 + 3. * exp(-fract(time * 1.3 + tl * 2.5) * 5.));
+    zz *= 1. + near * .4 * ed;
+    clip.xy -= td / vec2(aspect, 1.) * clip.w * near * .3 * ed * touch.w;
+  }
+  // the black hole bends everything behind it: primary image outside the ring, a dimmer second image inside, on the far side
+  if (bh > 0. && clip.w > 0.) {
+    vec4 o = VP * vec4(0., 0., 0., 1.); vec2 oc = o.xy / o.w;
+    vec2 ndc = clip.xy / clip.w, dd = (ndc - oc) * vec2(aspect, 1.);
+    float b = max(length(dd), 1e-4), sq = sqrt(b * b + 4. * bh * bh);
+    float bk = smoothstep(-.6, -.05, clip.w - o.w); // 1 behind the hole, 0 in front of it
+    float s2 = sec * step(5., phase) > .5 ? 1. : 0.;
+    if (s2 > .5 && bk < .5) clip = vec4(0., 0., 2., 1.);
+    float th = mix(b, (b + (s2 > .5 ? -sq : sq)) * .5, bk);
+    clip.xy = (oc + dd * (th / b) / vec2(aspect, 1.)) * clip.w;
+  }
+  if (lensR > 0. && clip.w > 0.) {
+    vec2 ndc = clip.xy / clip.w, dd = (ndc - lensC) * vec2(aspect, 1.);
+    float b = max(length(dd), 1e-4), th = (b + sqrt(b * b + 4. * lensR * lensR)) * .5;
+    clip.xy = (lensC + dd * (th / b) / vec2(aspect, 1.)) * clip.w;
+  }
+  gl_Position = clip;
+  float sz = ps * (.6 + 1.4 * r.w) * zz / max(clip.w, .1) * (1. + .08 * pulse);
+  gl_PointSize = clamp(sz, 1., 48.);
+  vc = col * (1. + .13 * pulse); va = clamp(sz, .25, 1.);
+}`;
+const PFS = `#version 300 es
+precision mediump float; in vec3 vc; in float va; uniform float alpha; out vec4 o;
+void main(){ vec2 q = gl_PointCoord - .5; float d = dot(q, q); float g = exp(-d * 16.) * clamp(1. - 3.4 * d, 0., 1.); o = vec4(vc * g * alpha * va, 1.); }`;
+const QVS = `#version 300 es
+in vec2 r; void main(){ gl_Position = vec4(r, 0., 1.); }`;
+const BGFS = `#version 300 es
+precision highp float; out vec4 o;
+uniform vec2 res; uniform vec3 bx, by, bz; uniform float phase, time, alpha, bh;
+float h(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * n3(p); p *= 2.07; a *= .5; } return s; }
+float tri(float i){ return clamp(1. - abs(phase - i), 0., 1.); }
+void main(){
+  vec2 uv = gl_FragCoord.xy / res * 2. - 1.; uv.x *= res.x / res.y;
+  vec3 ray = normalize(bx * uv.x * .483 + by * uv.y * .483 - bz);
+  float rr = length(uv), r2 = rr * rr, n = fbm(ray * 2.4 + vec3(time * .01, 0., 0.));
+  vec3 col = vec3(0.);
+  // a sparse sky until the stars are gone
+  float sky = 1. - smoothstep(86., 100., time);
+  vec3 sc = floor(ray * 420.); float st = h(sc);
+  col += vec3(.75, .82, 1.) * step(.9975, st) * (.2 + .8 * h(sc + 3.)) * .5 * sky * (1. - tri(2.) * .6);
+  col += vec3(1., .7, .4) * exp(-rr * 5.) * .35 * tri(1.) + vec3(.2, .35, .6) * (.3 + n) * exp(-r2 * .4) * .05 * tri(1.);
+  col += vec3(.12, .08, .3) * (.3 + n) * exp(-r2 * .3) * (tri(2.) + tri(3.)) * .7;
+  col += vec3(.3, .08, .05) * (.3 + n) * exp(-r2 * .5) * tri(4.) * .5;
+  col += vec3(1., .6, .3) * exp(-rr * 2.5) * .25 * tri(8.) * exp(-max(time - 157., 0.) * .15);
+  o = vec4(col * alpha + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .3) / 127., 1.);
+}`;
+const pp = program(PVS, PFS), bg = program(QVS, BGFS);
+
+const rnd = new Float32Array(N * 4), webP = new Float32Array(N * 3);
+for (let i = 0; i < N * 4; i++) rnd[i] = Math.random();
+let NE = 0;
+{
+  const g = () => (Math.random() + Math.random() + Math.random() - 1.5);
+  // a dense bulge at the centre, two logarithmic arms, a few strays between them
+  const nodes = Array.from({ length: NN }, (_, k) => {
+    if (k % 4 === 0) { const rad = .15 + 2.2 * Math.pow(Math.random(), 1.6), a = Math.random() * 6.283; return [Math.cos(a) * rad, g() * .5 * (1 - rad / 3), Math.sin(a) * rad]; }
+    const rad = 1.4 + 10.5 * Math.sqrt(Math.random()), arm = (k % 2) * Math.PI, th = Math.log(rad) * 2.3 + arm + g() * .38;
+    return [Math.cos(th) * rad, g() * .3 * (1 - rad / 14), Math.sin(th) * rad];
+  });
+  const edges = [];
+  nodes.forEach((a, i) => nodes.map((b, j) => [Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), j]).sort((x, y) => x[0] - y[0]).slice(1, 4).forEach(([, j]) => { if (j > i) edges.push([a, nodes[j]]); }));
+  NE = edges.length;
+  for (let i = 0; i < N; i++) {
+    const y = rnd[i * 4 + 1], t = rnd[i * 4 + 3];
+    if (y < .2) { const nd = nodes[Math.floor(y / .2 * NN)]; webP.set([nd[0] + g() * .14, nd[1] + g() * .14, nd[2] + g() * .14], i * 3); continue; }
+    const [a, b] = edges[Math.min(NE - 1, Math.floor((y - .2) / .8 * NE))];
+    webP.set([a[0] + (b[0] - a[0]) * t + g() * .012, a[1] + (b[1] - a[1]) * t + g() * .012, a[2] + (b[2] - a[2]) * t + g() * .012], i * 3);
+  }
+}
+const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+const bind = (prog, name, data, size) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); const l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); };
+bind(pp, 'r', rnd, 4); bind(pp, 'web', webP, 3);
+const qvao = gl.createVertexArray(); gl.bindVertexArray(qvao); bind(bg, 'r', new Float32Array([-1, -1, 3, -1, -1, 3]), 2);
+const U = (p, n) => gl.getUniformLocation(p, n);
+const up = Object.fromEntries(['VP', 'phase', 'time', 'ps', 'aspect', 'lensR', 'lensC', 'touch', 'alpha', 'pulse', 'bh', 'bangT', 'NE'].map(k => [k, U(pp, k)]));
+const ub = Object.fromEntries(['res', 'bx', 'by', 'bz', 'phase', 'time', 'alpha', 'bh'].map(k => [k, U(bg, k)]));
+
+let W = 1, H = 1, dpr = 1;
+// adaptive quality: [render scale, particles as a multiple of N0]; boosted machines start at the tuned tier and climb while frames hold
+const QL = (BOOST ? [[1, 4], [1, 2]] : []).concat([[1, 1], [.8, 1], [.66, 1], [.66, .7], [.66, .5]]), QB = BOOST ? 2 : 0;
+const qForce = /[?&]q=(\d)/.exec(location.search);
+let ql = qForce ? Math.min(+qForce[1], QL.length - 1) : QB + ((navigator.hardwareConcurrency <= 4 || matchMedia('(prefers-reduced-data: reduce)').matches) ? 1 : 0), qCeil = qForce ? ql : 0, qUp = 0, qAcc = 0, qN = 0, qFast = 0, qSkip = 1, nDraw = N;
+function fit() { dpr = Math.min(2, devicePixelRatio || 1) * QL[ql][0]; nDraw = Math.min(N, N0 * QL[ql][1]) | 0; W = cv.width = Math.max(1, innerWidth * dpr | 0); H = cv.height = Math.max(1, innerHeight * dpr | 0); gl.viewport(0, 0, W, H); }
+addEventListener('resize', fit); fit();
+
+function persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
+function look(e, c) {
+  const z = norm([e[0] - c[0], e[1] - c[1], e[2] - c[2]]), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1];
+}
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+function mul(a, b) { const o = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return o; }
+function project(VP, p) { const x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15]; return w > 0 ? [(x / w * .5 + .5) * W, (y / w * .5 + .5) * H, w] : null; }
+const camAt = ph => {
+  const D = [5, 7.2, 29, 22, 15, 10.5, 9, 3, 12], E = [.12, .5, 1.05, .7, .35, .16, .16, .1, .25];
+  const i = Math.min(7, Math.floor(ph)), f = smooth(Math.min(1, ph - i));
+  return [D[i] + (D[i + 1] - D[i]) * f, E[i] + (E[i + 1] - E[i]) * f];
+};
+
+/* ---------------- sound ---------------- */
+// Same key centre as The Only Place, D, but darker: it starts on a suspended D, thinks in bright bells,
+// rhymes two chords, falls to a minor for the dying stars, sinks into a drone for the black hole,
+// and at the last thought plays the first film's opening fifths again.
+let paused = false, hurry = 1;
+let an = null, fb = null, pSlow = 0, pOut = 0;
+let ac = null, out, rev, bus, det, muted = false, nv = 0, L = null;
+const n = s => 73.416 * 2 ** (s / 12); // s = semitones above D2
+const mkBus = () => { const b = ac.createGain(), s = ac.createGain(); s.gain.value = .5; b.connect(out); b.connect(s); s.connect(rev); return b; };
+// bass energy of the final mix -> one number for the shader. Slow average = breathing, (fast - slow) = kick on thumps.
+// 0 when audio is absent or muted, so the picture is unchanged.
+function pulseOf(analyser, buf, off) {
+  if (!analyser || off) { pSlow = pOut = 0; return 0; }
+  analyser.getByteFrequencyData(buf);
+  const f = (buf[0] + buf[1] + buf[2] + buf[3]) / 1020; // bins 0-3 of 128 = below ~700 Hz
+  pSlow += (f - pSlow) * .05;
+  pOut = Math.min(1, .5 * pSlow + 1.6 * Math.max(0, f - pSlow));
+  return pOut;
+}
+// ponytail: haptics only on devices that expose vibrate; silently absent elsewhere
+function buzz(p, when = 0) { if (reduced || !navigator.vibrate) return; setTimeout(() => { try { navigator.vibrate(p); } catch (e) {} }, when * 1000); }
+function audio() {
+  if (ac) { if (ac.state === 'suspended' && !paused) ac.resume(); return; }
+  ac = new AudioContext();
+  // glue compressor, then a fast limiter so the Big Bang and swells can never clip
+  const glue = ac.createDynamicsCompressor(), lim = ac.createDynamicsCompressor();
+  glue.threshold.value = -20; glue.knee.value = 18; glue.ratio.value = 3; glue.attack.value = .02; glue.release.value = .4;
+  lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .003; lim.release.value = .2;
+  glue.connect(lim); lim.connect(ac.destination);
+  an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .6; fb = new Uint8Array(an.frequencyBinCount); lim.connect(an); // a tap only: not connected onward
+  out = ac.createGain(); out.gain.value = muted ? 0 : .9; out.connect(glue);
+  // reverb: 6 s tail that darkens as it decays, so the space feels vast but never hissy
+  const sr = ac.sampleRate, len = sr * 6 | 0, ir = ac.createBuffer(2, len, sr), pre = sr * .025 | 0;
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c); let y = 0;
+    for (let i = pre; i < len; i++) { const x = (i - pre) / len; y += ((Math.random() * 2 - 1) - y) * (.05 + .5 * (1 - x) ** 2); d[i] = y * Math.exp(-6.5 * x) * Math.min(1, (i - pre) / (sr * .08)); }
+  }
+  const cvr = ac.createConvolver(); cvr.buffer = ir; rev = ac.createGain(); rev.gain.value = 1; rev.connect(cvr); cvr.connect(out);
+  bus = mkBus();
+  // global pitch bend: every oscillator listens, holding to hurry time lifts the whole score like a tape speeding up
+  det = ac.createConstantSource(); det.offset.value = 0; det.start();
+  // continuous layers share one looping noise buffer
+  const nb = ac.createBuffer(1, sr * 4, sr), nd = nb.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; ns.start();
+  L = { nb };
+  const layer = (type, f, q, dest) => { const fl = ac.createBiquadFilter(), g = ac.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; ns.connect(fl); fl.connect(g); g.connect(dest || out); return [fl, g]; };
+  [L.wf, L.wg] = layer('bandpass', 400, 1.5);              // whoosh while time is hurried
+  [L.bf, L.bg] = layer('lowpass', 260, .5, bus);           // cosmic rumble / room tone
+  [L.of, L.ogain] = layer('lowpass', 380, .6);             // ocean
+  [L.nf, L.ng] = layer('bandpass', 750, .7, bus);          // wind
+  const lfo = (f, depth, param) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = depth; o.connect(g); g.connect(param); o.start(); };
+  lfo(.11, 160, L.of.frequency); lfo(.07, 260, L.nf.frequency); lfo(.043, .02, L.ogain.gain);
+  // lens hum: a low gravitational drone under the cursor
+  L.hg = ac.createGain(); L.hg.gain.value = 0; L.hg.connect(out);
+  L.h1 = ac.createOscillator(); L.h2 = ac.createOscillator(); L.h1.frequency.value = 36.7; L.h2.frequency.value = 73.4;
+  const h2g = ac.createGain(); h2g.gain.value = .5; L.h1.connect(L.hg); L.h2.connect(h2g); h2g.connect(L.hg); L.h1.start(); L.h2.start();
+  // slow beating: 36.7 vs 36.95 Hz (~4 s) and 73.4 vs 73.65 Hz
+  L.h3 = ac.createOscillator(); L.h4 = ac.createOscillator(); L.h3.frequency.value = 36.95; L.h4.frequency.value = 73.65;
+  const h4g = ac.createGain(); h4g.gain.value = .5; L.h3.connect(L.hg); L.h4.connect(h4g); h4g.connect(L.hg); L.h3.start(); L.h4.start();
+}
+// oscillator that follows the global pitch bend and counts itself
+function osc(type, f, t0, t1, cents) {
+  const o = ac.createOscillator(); o.type = type; o.frequency.value = f; if (cents) o.detune.value = cents;
+  det.connect(o.detune); o.start(t0); o.stop(t1); nv++;
+  o.onended = () => { nv--; try { det.disconnect(o.detune); } catch (e) { /* already gone */ } };
+  return o;
+}
+const envCurve = (a, r) => Float32Array.from({ length: 128 }, (_, i) => { const x = i / 127; return x < a ? Math.sin(Math.PI / 2 * x / a) ** 2 : x > 1 - r ? Math.sin(Math.PI / 2 * (1 - x) / r) ** 2 : 1; });
+// choir-like pad: sine body plus detuned saws through three formant bandpasses that glide from "oo" towards "ah"
+function pad(notes, dur, vol, b0, b1, a = .3, r = .3) {
+  if (!ac || nv > 90) return; // voice budget: hurried time can fire pads back to back; bells (cap 70) give way first
+  dur /= Math.max(1, hurry);
+  const t = ac.currentTime, e = t + dur + .1, N = notes.length, q = 1 / Math.sqrt(N);
+  const g = ac.createGain(), lp = ac.createBiquadFilter(), sm = ac.createGain();
+  lp.type = 'lowpass'; lp.Q.value = .4; lp.frequency.setValueAtTime(b0, t); lp.frequency.exponentialRampToValueAtTime(b1, t + dur * (1 - r));
+  g.gain.setValueAtTime(0, t); g.gain.setValueCurveAtTime(envCurve(a, r).map(v => v * vol), t, dur);
+  g.connect(lp); lp.connect(bus);
+  [[320, 700, 1], [800, 1100, .55], [2500, 2600, .22]].forEach(([f0, f1, gn]) => {
+    const fb = ac.createBiquadFilter(), fg = ac.createGain(); fb.type = 'bandpass'; fb.Q.value = 5;
+    fb.frequency.setValueAtTime(f0, t); fb.frequency.linearRampToValueAtTime(f1, t + dur * .5); fb.frequency.linearRampToValueAtTime(f0 * 1.1, t + dur);
+    fg.gain.value = gn * 1.6; sm.connect(fb); fb.connect(fg); fg.connect(g);
+  });
+  notes.forEach((s, i) => {
+    const f = n(s), bg = ac.createGain(); bg.gain.value = .5 * q; bg.connect(g); osc('sine', f, t, e).connect(bg);
+    if (i === 0) { const h = ac.createGain(); h.gain.value = .3 * q; h.connect(g); osc('sine', f * 2, t, e).connect(h); return; } // 2nd harmonic: audible on laptop speakers
+    for (const c of [-7, 7]) { const sg = ac.createGain(); sg.gain.value = .9 * q; sg.connect(sm); osc('sawtooth', f, t, e, c).connect(sg); }
+  });
+}
+// glassy bell: three inharmonic partials, each with its own decay
+function bell(s, vol, when = 0) {
+  if (!ac || nv > 70) return;
+  const t = ac.currentTime + when, f = n(s);
+  for (const [m, v, d] of [[1, 1, 3.4], [2.76, .25, 1.5], [5.4, .08, .5]]) {
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + .006); g.gain.exponentialRampToValueAtTime(.0004, t + d);
+    g.connect(bus); osc('sine', f * m, t, t + d + .05).connect(g);
+  }
+}
+// the voice of the future mind: one note, panned, in one of three timbres.
+// k: 'b' glassy bell, 'v' warm reed (soft attack, darker), 'l' low sub-voice (slow bloom). gl = fractional pitch sag over the note
+function note(s, vol, when, o = {}) {
+  if (!ac || nv > 70) return;
+  const { k = 'b', d = 3, pan = 0, gl = 0, lp = 0 } = o, t = ac.currentTime + when, f = n(s);
+  const g = ac.createGain(), pn = ac.createStereoPanner(); pn.pan.value = pan; let dst = bus;
+  if (lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; fl.connect(pn); dst = fl; }
+  g.connect(dst); pn.connect(bus);
+  const at = k === 'b' ? .006 : k === 'v' ? .05 : .5 * d / 4;
+  const parts = k === 'b' ? [[1, 1, d], [2.76, .25, d * .45], [5.4, .08, d * .15]] : k === 'v' ? [[1, 1, d], [2, .3, d * .6], [3, .12, d * .4]] : [[1, 1, d], [2, .22, d * .7]];
+  parts.forEach(([m, v, dd], i) => {
+    const e = ac.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(vol * v, t + Math.min(at, dd * .4)); e.gain.exponentialRampToValueAtTime(.0004, t + dd);
+    e.connect(g); const o2 = osc(k === 'v' && i === 0 ? 'triangle' : 'sine', f * m, t, t + dd + .05); o2.connect(e);
+    if (gl) o2.frequency.exponentialRampToValueAtTime(f * m * (1 - gl), t + dd);
+  });
+}
+// the motif: four notes that rise a fifth and fall home to D. seq = how many notes, so fragments are possible
+const MOTIF = [14, 19, 16, 12];
+function motif(sh, step, vol, o = {}, when = 0, cnt = 4, rev = false) {
+  const q = rev ? MOTIF.slice(0, cnt).reverse() : MOTIF.slice(0, cnt);
+  q.forEach((s, i) => note(s + sh, vol * (i === q.length - 1 ? 1 : .8), when + i * step, { ...o, d: (o.d || 3) * (i === q.length - 1 ? 1.6 : 1) }));
+}
+// evaporation spark: one clear high sine, mostly reverb
+function ping(s, vol, when = 0) {
+  if (!ac || nv > 70) return;
+  const t = ac.currentTime + when, f = n(s), g = ac.createGain(), dry = ac.createGain(), wet = ac.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0004, t + 6);
+  dry.gain.value = .25; wet.gain.value = 1.2; g.connect(dry); g.connect(wet); dry.connect(out); wet.connect(rev);
+  osc('sine', f, t, t + 6.1).connect(g);
+  const h = ac.createGain(); h.gain.value = .12; h.connect(g); osc('sine', f * 2, t, t + 6.1).connect(h);
+}
+// soft bass pluck, the music joining the heart
+function pluck(s, vol, when = 0) {
+  if (!ac) return;
+  const t = ac.currentTime + when, f = n(s), g = ac.createGain(), lp = ac.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(1800, t); lp.frequency.exponentialRampToValueAtTime(300, t + 1.2);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0004, t + 1.6);
+  g.connect(lp); lp.connect(bus); osc('triangle', f, t, t + 1.7).connect(g); osc('sine', f / 2, t, t + 1.7).connect(g);
+}
+function bang() {
+  if (!ac) return;
+  chargeStop(.012);
+  buzz(110);
+  const t = ac.currentTime;
+  const so = ac.createOscillator(), sg = ac.createGain();
+  so.frequency.setValueAtTime(130, t); so.frequency.exponentialRampToValueAtTime(36.7, t + 2.4);
+  sg.gain.setValueAtTime(0, t); sg.gain.linearRampToValueAtTime(.4, t + .006); sg.gain.setValueAtTime(.4, t + .5); sg.gain.exponentialRampToValueAtTime(.0008, t + 8);
+  so.connect(sg); sg.connect(out); so.start(t); so.stop(t + 8.1);
+  const src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = L.nb; src.loop = true; lp.type = 'lowpass'; lp.Q.value = .7;
+  lp.frequency.setValueAtTime(9000, t); lp.frequency.exponentialRampToValueAtTime(90, t + 10);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4, t + .008); g.gain.exponentialRampToValueAtTime(.1, t + 1.5); g.gain.exponentialRampToValueAtTime(.0008, t + 11);
+  src.connect(lp); lp.connect(g); g.connect(bus); src.start(t); src.stop(t + 11.1);
+}
+let CH = null;
+const CHR = [1, 1.5, 2, 3, 4];
+function chargeStop(tc = .012) {
+  if (!CH) return;
+  const k = CH, t = ac.currentTime; CH = null;
+  k.g.gain.cancelScheduledValues(t); k.g.gain.setTargetAtTime(0, t, tc);
+  k.v.forEach(v => v.o.stop(t + tc * 9 + .02)); k.src.stop(t + tc * 9 + .02);
+}
+function chargeSnd(c) {
+  if (!ac) return;
+  if (c < 0 || muted) return chargeStop(.08);
+  const t = ac.currentTime;
+  if (!CH) {
+    const g = ac.createGain(), bp = ac.createBiquadFilter(), ng = ac.createGain(), src = ac.createBufferSource();
+    g.gain.value = 0; g.connect(bus);
+    const v = CHR.map(() => { const o = ac.createOscillator(), vg = ac.createGain(); vg.gain.value = 0; o.connect(vg); vg.connect(g); o.start(); return { o, vg }; });
+    src.buffer = L.nb; src.loop = true; bp.type = 'bandpass'; ng.gain.value = 0; src.connect(bp); bp.connect(ng); ng.connect(g); src.start();
+    CH = { g, bp, ng, v, src };
+  }
+  const tight = (1 - c) ** 1.5, base = 55 * 2 ** (2.8 * c);
+  CH.g.gain.setTargetAtTime(.03 + .06 * c * c, t, .08);
+  CH.v.forEach((x, i) => {
+    x.o.frequency.setTargetAtTime(base * CHR[i], t, .05);
+    x.o.detune.setTargetAtTime((i % 2 ? 1 : -1) * tight * (25 + 10 * i), t, .05);
+    x.vg.gain.setTargetAtTime(.5 * [1, .5, .6 * c, .4 * c * c, .3 * c * c][i], t, .08);
+  });
+  CH.bp.frequency.setTargetAtTime(250 * 14 ** c, t, .05); CH.bp.Q.setTargetAtTime(.7 + 13 * c, t, .05);
+  CH.ng.gain.setTargetAtTime(.02 + .35 * c * c, t, .08);
+}
+// the pale dot: a fragile music-box figure. Near the dot it is warm and steady (octave bloom, true pitch);
+// as it drifts the notes thin out, detune and turn metallic; lost -> two last notes straight into the reverb.
+// bells that think: fast and bright around the sun, answering each other across the galaxy, slowing as the stars die, rare in the dark
+const tk = { next: 0 };
+const BELLS = [[14, 34, [24, 28, 31, 33, 36, 40], .5, 1.4, .03], [36, 60, [20, 27, 31, 34, 39, 43], .4, 1.1, .035], [62, 82, [17, 24, 29, 33, 36, 41], .5, 1.4, .03], [84, 100, [21, 24, 28, 31, 33], 1.1, 2.4, .04]];
+const pk = a => a[Math.random() * a.length | 0], rr = (a, b) => a + Math.random() * (b - a);
+// motif events at fixed film times, then streams that fire at random gaps within a span
+const MOT = [
+  [3, () => motif(12, .75, .04, { d: 4 })],                                              // the dot speaks: music-box, true pitch
+  [8.2, () => motif(12, .9, .025, { d: 5, pan: .3 }, 0, 2)],                             // lost: only the first two notes
+  [63, () => motif(12, .5, .045, { d: 3, pan: -.6 })],                                   // mind one calls (bell)
+  [67.6, () => motif(17, .5, .045, { k: 'v', d: 3, pan: .6 })],                          // mind two answers a fourth up (reed): the rhyme
+  [71, () => motif(12, .5, .04, { d: 3, pan: -.6 })],
+  [73, () => motif(17, .5, .04, { k: 'v', d: 3, pan: .6 })],
+  [76, () => { motif(24, .5, .04, { d: 3.5 }); motif(12, .5, .05, { k: 'v', d: 3.5 }); }],  // unison: both timbres, same time
+  [80, () => { motif(24, .6, .04, { d: 4 }); motif(12, .6, .05, { k: 'v', d: 4 }); motif(0, .6, .05, { k: 'l', d: 5 }); }],
+  [85, () => motif(12, .55, .045, { k: 'v', d: 3, lp: 3000 })],                          // the stars go out: slower, lower, darker
+  [88, () => motif(7, 1, .04, { k: 'v', d: 3.5, lp: 1800 })],
+  [91.5, () => motif(0, 1.7, .04, { k: 'v', d: 4.5, lp: 1000 })],
+  [96, () => motif(-5, 2.2, .04, { k: 'l', d: 6, lp: 600 })],
+  [104.5, () => motif(24, .09, .02, { d: 1.2, pan: .4 })],                               // black hole: a fast flicker...
+  [105.5, () => motif(-12, 4.8, .1, { k: 'l', d: 7, gl: .03 })],                         // ...then the same figure at a fraction of speed, very low
+  [146.3, () => ping(64, .05)],                                                          // the last spark
+  [148.5, () => motif(12, 1.4, .05, { k: 'v', d: 3.5, lp: 2500 })],                      // last thing heard: the dot's own figure, home on D
+];
+const RUN = [ // [from, to, min gap, max gap, fn]
+  [15.5, 33.5, 1.6, 3, () => motif(pk([12, 17, 19, 24]), rr(.08, .13), .03, { d: 2.2, pan: rr(-.4, .4) })],   // computed fast and bright
+  [39, 58, 2.5, 4.5, () => { const sh = pk([12, 19]); for (let r = 0; r < 3; r++) MOTIF.forEach((s, i) => note(s + sh + r * 5, .026, r * .3 + i * .07, { d: 1.5, pan: (i + r) % 2 ? .7 : -.7 })); }], // signals racing, ping-ponging
+  [127.5, 142.5, 1.2, 6, () => ping(pk([48, 52, 55, 57, 60, 64]), rr(.035, .055))],
+];
+const tm = { t: 0, i: 0, nx: [] };
+function tick(T) {
+  if (!ac || muted) return;
+  if (T < tm.t || T > tm.t + 2) { tm.i = MOT.findIndex(e => e[0] >= T); if (tm.i < 0) tm.i = MOT.length; tm.nx = []; } // restart or jump: resync
+  tm.t = T;
+  while (tm.i < MOT.length && T >= MOT[tm.i][0]) MOT[tm.i++][1]();
+  RUN.forEach((r, k) => { if (T >= r[0] && T < r[1] && T >= (tm.nx[k] || 0)) { r[4](); tm.nx[k] = T + rr(r[2], r[3]) * hurry * (Math.random() < .2 ? 2 : 1); } });
+  const b = BELLS.find(x => T >= x[0] && T < x[1]);
+  if (b && T >= tk.next) {
+    const [, , sc, lo, hi, v] = b, die = T > 84 && T < 100 ? -Math.floor((T - 84) / 4) : 0;
+    bell(sc[Math.random() * sc.length | 0] + die, v * (.6 + .4 * Math.random()));
+    tk.next = T + (lo + Math.random() * (hi - lo)) * hurry;
+  }
+  // the black hole is a drone under everything, from the inflow until it evaporates
+  const g = T > 101 && T < 143 ? .05 * Math.min(1, (T - 101) / 3) * Math.min(1, (143 - T) / 10) : 0;
+  L.hg.gain.setTargetAtTime(g, ac.currentTime, .3);
+}
+const SCORE = [
+  [0, () => pad([0, 5, 12, 14, 19], 14, .09, 400, 1800, .4, .4)],                   // the dot: open, suspended
+  [13.5, () => pad([0, 7, 12, 16, 19, 26], 24, .11, 700, 3600, .3, .4)],             // the worn sun: D add9, bright
+  [37, () => pad([-4, 8, 15, 19, 24, 27], 26, .11, 600, 3000, .35, .35)],            // the thinking galaxy: Bb maj7
+  [62, () => pad([-7, 5, 12, 16, 21], 12, .1, 800, 3000, .3, .4)],                  // a mind: G
+  [67, () => pad([-2, 10, 17, 21, 26], 14, .1, 800, 3000, .3, .4)],                  // the other mind: C, a fourth above, a rhyme
+  [74, () => pad([-12, 0, 12, 16, 19, 24, 26], 12, .12, 600, 3200, .3, .5)],         // together: D major
+  [84.5, () => pad([-3, 9, 12, 15, 19], 18, .1, 1200, 600, .3, .5)],                 // the stars go out: Bm, the filter closing
+  [102, () => pad([-24, -12, -5, 0, 7], 24, .1, 300, 500, .4, .4)],                  // the black hole: low and wide
+  [126, () => pad([12, 19, 24], 16, .05, 1200, 700, .5, .5)],                        // evaporation: thin, high, far
+  [145, () => pad([0, 7], 14, .04, 400, 400, .5, .5)],                               // the last spark
+];
+const AFTER_BANG = [
+  [1.5, () => pad([0, 7, 12, 19, 24], 22, .11, 350, 3200)],                          // the first film's opening fifths: the loop closes
+  [4, () => motif(24, 1.2, .045, { d: 4 })],                                         // the motif again, now in the major, at home
+  [11, () => { [36, 40, 43, 48].forEach((s, i) => bell(s, .05, i * 1.1)); }],
+];
+
+/* ---------------- play ---------------- */
+let started = false, T = 0, lastNow = 0, scoreI = 0, abI = 0, lineI = -1, clkS = '', banged = false, bangS = 0, waitAt = 0;
+let yaw = .4, pitchOff = 0;
+let touchS = 0, everHeld = false, waitSince = 0;
+const ptr = { seen: false, x: .5, y: .5, down: false, moved: 0, sx: 0, sy: 0, y0: 0, p0: 0, ndc: [0, 0], holdAt: 0 };
+{ const g = document.createElement('canvas'); g.width = g.height = 160; const x = g.getContext('2d'), im = x.createImageData(160, 160);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  x.putImageData(im, 0, 0); $('grain').style.backgroundImage = `url(${g.toDataURL()})`; }
+let idleTimer = 0;
+const unidle = () => { document.body.classList.remove('idle'); clearTimeout(idleTimer); idleTimer = setTimeout(() => document.body.classList.add('idle'), 4000); };
+addEventListener('pointermove', unidle); addEventListener('pointerdown', unidle); addEventListener('keydown', unidle); unidle();
+if (location.search.includes('clean')) document.body.classList.add('clean');
+// arriving from the end of The Only Place: the call has been answered
+const STAR = /[?&]star=1/.test(location.search);
+if (STAR) LINES[14][2] = 'One spark left. <em>The star you chose.</em>';
+if (/[?&]from=only/.test(location.search)) { $('start').querySelector('p').textContent = 'You answered. Hold, and look ahead.'; }
+const qs = new URLSearchParams(location.search), jump = Math.max(0, +qs.get('t') || 0);
+function begin() { if (started) return; started = true; $('again').style.visibility = $('pause').style.visibility = 'visible'; T = 0; scoreI = 0; lineI = -1; audio(); $('start').classList.add('gone'); }
+// spending the last thought: how long it was held sets how hard the new universe begins
+function spend(s) { if (banged) return; banged = true; bangS = s; T = HOLD_T; abI = 0; if (!muted) bang(); }
+let lineTimer = 0;
+addEventListener('pageshow', e => { if (e.persisted) restart(); });
+function restart() { voStop(); const t0 = performance.now(); if (t0 - (restart.at || -1e9) < 1500) return; restart.at = t0; paused = false; $('pause').textContent = 'Pause'; $('pause').setAttribute('aria-pressed', 'false'); audio(); if (ac && ac.state === 'suspended') ac.resume(); clearTimeout(lineTimer); started = true; banged = false; frame.gone = false; everHeld = false; waitSince = 0; cv.style.opacity = 1; waitAt = 0; T = 0; scoreI = 0; abI = 0; lineI = -1; clkS = ''; tk.next = 0; $('line').classList.remove('on'); $('start').classList.add('gone'); }
+if (jump) { started = true; $('again').style.visibility = $('pause').style.visibility = 'visible'; T = Math.min(jump, HOLD_T); scoreI = SCORE.findIndex(s => s[0] >= jump); if (scoreI < 0) scoreI = SCORE.length; $('start').classList.add('gone'); if (jump > HOLD_T) { banged = true; bangS = .5; T = jump; abI = AFTER_BANG.findIndex(s => s[0] >= jump - HOLD_T); if (abI < 0) abI = AFTER_BANG.length; } }
+
+cv.addEventListener('pointerdown', e => { ptr.down = true; ptr.moved = 0; ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.y0 = yaw; ptr.p0 = pitchOff; ptr.holdAt = performance.now(); ptr.mouse = e.pointerType === 'mouse'; ptr.seen = true; ptr.x = e.clientX / innerWidth; ptr.y = e.clientY / innerHeight; ptr.ndc = [ptr.x * 2 - 1, 1 - ptr.y * 2]; try { cv.setPointerCapture(e.pointerId); } catch {} audio(); });
+addEventListener('pointermove', e => {
+  ptr.seen = true; ptr.mouse = e.pointerType === 'mouse'; ptr.x = e.clientX / innerWidth; ptr.y = e.clientY / innerHeight; ptr.ndc = [ptr.x * 2 - 1, 1 - ptr.y * 2];
+  if (!ptr.down) return;
+  const dx = e.clientX - ptr.sx, dy = e.clientY - ptr.sy; ptr.moved = Math.max(ptr.moved, Math.abs(dx) + Math.abs(dy));
+  if (ptr.moved > 8) { yaw = ptr.y0 + dx * .005; pitchOff = cl(ptr.p0 + dy * .003, -.6, .6); }
+});
+const waiting = () => started && !banged && T >= HOLD_T - .01;
+const release = () => {
+  const held = Math.min(1, (performance.now() - ptr.holdAt) / 2000);
+  if (ptr.down && !started) begin();
+  else if (ptr.down && waiting() && !paused && ptr.moved < 8) spend(Math.max(.3, held));
+  ptr.down = false;
+};
+cv.addEventListener('pointerup', () => { release(); if (!ptr.mouse) ptr.seen = false; }); cv.addEventListener('pointercancel', () => { ptr.down = false; ptr.seen = ptr.mouse; });
+addEventListener('keydown', e => { if (e.key !== ' ' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return; e.preventDefault(); audio(); if (e.repeat) return; ptr.key = true; if (!ptr.down) { ptr.down = true; ptr.moved = 0; ptr.holdAt = performance.now(); } });
+addEventListener('keyup', e => { if (e.key !== ' ' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return; ptr.key = false; release(); ptr.down = false; });
+$('again').addEventListener('click', e => { if (e.detail) e.currentTarget.blur(); restart(); });
+$('begin').addEventListener('click', e => { e.currentTarget.blur(); begin(); });
+$('pause').addEventListener('click', e => { if (e.detail) e.currentTarget.blur(); paused = !paused; if (VO.el) paused ? VO.el.pause() : VO.el.play().catch(() => {}); $('pause').setAttribute('aria-pressed', String(paused)); $('pause').textContent = paused ? 'Play' : 'Pause'; if (ac) paused ? ac.suspend() : ac.resume(); });
+addEventListener('keydown', e => { const d = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[e.key]; if (d && started) { e.preventDefault(); yaw += d[0]; pitchOff = cl(pitchOff + d[1], -.6, .6); } });
+addEventListener('blur', () => { ptr.down = ptr.key = false; });
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (!paused) ac.resume(); });
+$('mute').addEventListener('click', e => { if (e.detail) e.currentTarget.blur(); muted = !muted; if (VO.el) VO.el.muted = muted; $('mute').setAttribute('aria-pressed', String(muted)); if (out) out.gain.setTargetAtTime(muted ? 0 : .9, ac.currentTime, .1); });
+const VOBASE = '../vo/';
+// narration voice: one short clip per line, spoken with the text (a local neural voice, rendered offline).
+// It stays silent while time is hurried, and follows Mute, Pause and its own Voice switch.
+const VO = { on: true, el: null };
+function voStop() { if (VO.el) { VO.el.pause(); VO.el = null; } if (out && ac) out.gain.setTargetAtTime(muted ? 0 : .9, ac.currentTime, .4); }
+function voPlay(id) {
+  if (!VO.on || !ac || hurry > 1.5 || paused) return;
+  voStop();
+  const a = new Audio(VOBASE + id + '.mp3'); a.muted = muted; VO.el = a;
+  a.addEventListener('ended', () => { if (VO.el === a) voStop(); });
+  a.play().then(() => { if (VO.el === a && out && !muted) out.gain.setTargetAtTime(.55, ac.currentTime, .25); }).catch(() => {}); // the music steps back under the voice
+}
+$('voice').addEventListener('click', e => { if (e.detail) e.currentTarget.blur(); VO.on = !VO.on; $('voice').setAttribute('aria-pressed', String(!VO.on)); $('voice').textContent = VO.on ? 'Voice' : 'Voice off'; if (!VO.on) voStop(); });
+
+let lens = 0;
+// the viewer's constellation from the first film (?c=), parsed defensively
+const INK = (() => { const c = new URLSearchParams(location.search).get('c'); if (!c || c.length > 200 || /[^0-9a-z-]/.test(c)) return null;
+  const st = c.split('-').slice(0, 4).map(s => { const p = []; for (let i = 0; i + 1 < s.length; i += 2) p.push([parseInt(s[i], 36), parseInt(s[i + 1], 36)]); return p.filter(q => q[0] < 36 && q[1] < 36); }).filter(s => s.length);
+  let n = 0; for (const s of st) { s.splice(Math.max(0, 48 - n)); n += s.length; }
+  return n ? st.filter(s => s.length) : null; })();
+const inkC = $('ink'), inkX = INK && inkC.getContext('2d');
+if (!INK) inkC.remove();
+function inkDraw(T, since) {
+  if (!INK) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth * dpr | 0, H = innerHeight * dpr | 0;
+  if (inkC.width !== W || inkC.height !== H) { inkC.width = W; inkC.height = H; }
+  inkX.clearRect(0, 0, W, H);
+  let a = 0, sc = 1, flare = 0;
+  if (since >= 0) { const u = since / 3; a = u < 1 ? (1 - u) * (1 - u) : 0; sc = .3 + 3.2 * (1 - Math.pow(1 - Math.min(1, u), 3)); flare = Math.exp(-since * 5); }
+  else if (T > 88 && T < 101) a = Math.min(1, (T - 88) / 2, (101 - T) / 1.5);
+  if (a <= .002 && flare < .01) return;
+  const R = Math.min(W, H) * .3 * sc, h = R / 2;
+  inkX.globalCompositeOperation = 'lighter'; inkX.lineCap = 'round';
+  const pt = q => [W / 2 + (q[0] / 35 - .5) * R, H / 2 + (q[1] / 35 - .5) * R];
+  const col = (al, w) => w ? `rgba(255,${240 - 40 * (1 - w) | 0},${220 - 120 * (1 - w) | 0},${al})` : `rgba(255,200,110,${al})`;
+  for (const s of INK) { inkX.beginPath(); s.forEach((q, i) => { const [x, y] = pt(q); i ? inkX.lineTo(x, y) : inkX.moveTo(x, y); });
+    inkX.strokeStyle = col(.5 * a + .5 * flare * a, flare); inkX.lineWidth = dpr * (1.5 + flare * 3); inkX.stroke(); }
+  for (const s of INK) for (const q of s) { const [x, y] = pt(q), r = (16 + 26 * flare) * dpr * Math.max(.6, sc), g = inkX.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, col(Math.min(1, .9 * a + flare), flare)); g.addColorStop(.2, col(.55 * a + .4 * flare, flare)); g.addColorStop(1, 'rgba(255,170,70,0)');
+    inkX.fillStyle = g; inkX.fillRect(x - r, y - r, 2 * r, 2 * r); }
+}
+function frame(now) {
+  if (document.hidden) { lastNow = 0; return requestAnimationFrame(frame); }
+  if (lastNow) {
+    const d = now - lastNow; qAcc += d; qN++; if (d > 250) qSkip = 1;
+    if (qAcc > 1000 && !qForce) {
+      const avg = qAcc / qN, was = ql; qAcc = qN = 0;
+      if (qSkip) qSkip = 0;
+      else if (avg > (ql < QB ? 18.2 : 21)) { qFast = 0; if (qUp > 0) qCeil = ql + 1; if (ql < QL.length - 1) ql++; }
+      else if (avg < 17.6 && ql > qCeil && ++qFast >= 6) { qFast = 0; ql--; qUp = 4; }
+      else { if (avg >= 17.6) qFast = 0; if (qUp > 0) qUp--; }
+      if (ql !== was) { qSkip = 1; fit(); }
+    }
+  }
+  const dt = Math.max(0, Math.min(.05, (now - (lastNow || now)) / 1000)); lastNow = now;
+  const wait = waiting();
+  const holding = ptr.down && ptr.moved < 8 && now - ptr.holdAt > 350;
+  hurry += ((holding && started && !wait && T < 143 && !paused ? 5 : 1) - hurry) * Math.min(1, dt * 3);
+  if (holding) everHeld = true;
+  $('ff').classList.toggle('on', started && hurry > 1.5); if (hurry > 1.5 && VO.el) voStop();
+  $('hold').classList.toggle('on', started && !everHeld && T >= 100 && T < 101.5);
+  if (started && !paused) T = banged ? T + dt : Math.min(HOLD_T, T + dt * hurry);
+  // nobody spends it: after a while the thought spends itself
+  if (wait && !waitAt) waitSince = now;
+  if (wait && !paused && !ptr.down) { waitAt += dt; if (waitAt > 14) spend(.4); }
+  while (started && scoreI < SCORE.length && T >= SCORE[scoreI][0]) { if (!muted) SCORE[scoreI][1](); scoreI++; }
+  while (banged && abI < AFTER_BANG.length && T - HOLD_T >= AFTER_BANG[abI][0]) { if (!muted) AFTER_BANG[abI][1](); abI++; }
+  if (started) tick(T);
+  const li = LINES.findIndex(l => T >= l[0] && T < l[1]);
+  if (li !== lineI) { lineI = li; const el = $('line'); el.classList.remove('on'); clearTimeout(lineTimer); if (li >= 0) lineTimer = setTimeout(() => { if (started) voPlay(li === 14 && STAR ? 'a14s' : 'a' + String(li).padStart(2, '0')); el.innerHTML = LINES[li][2]; el.className = 'line ' + (LINES[li][3] || ''); void el.offsetWidth; el.classList.add('on'); }, 450); }
+  const ck = started ? clockAt(T) : ''; if (ck !== clkS) { clkS = ck; $('clk').textContent = ck; }
+  $('spend').classList.toggle('on', wait && !ptr.down);
+  $('next').classList.toggle('on', banged && T > HOLD_T + 22);
+  const outro = banged && !jump ? cl((T - HOLD_T - 34) / 3) : 0;
+  cv.style.opacity = 1 - outro;
+  if (outro >= 1 && !paused && !frame.gone) { frame.gone = true; location.href = $('next').href + (document.body.classList.contains('clean') ? '&clean' : ''); }
+
+  const ph = started ? phaseAt(T) : 0;
+  let [dist, elev] = camAt(ph);
+  if (!ptr.down && !reduced && !paused) yaw += dt * (ph > 4.6 && ph < 6.5 ? .02 : .05);
+  const el = cl(elev + pitchOff, -1.45, 1.45), eye = [Math.cos(yaw) * Math.cos(el) * dist, Math.sin(el) * dist, Math.sin(yaw) * Math.cos(el) * dist];
+  const asp = W / H, VP = mul(persp(.9, asp, .05, 400), look(eye, [0, 0, 0]));
+  { const ms = $('mine').style; let on = 0, at = null;
+    if (STAR && started && !banged) {
+      if (T > 84.5 && T < 99.9) { at = project(VP, [3.4, .2, -1.9]); on = Math.min(1, (T - 84.5) / 1.5) * (T > 99.3 ? (Math.sin(T * 40) > 0 ? .9 : .2) * (99.9 - T) / .6 : 1); } // the last star to go out
+      else if (T > 145 && T < HOLD_T + .1) { at = project(VP, [0, 0, 0]); on = Math.min(1, (T - 145) / 2) * .8; } // and the last spark
+    }
+    if (at) ms.transform = `translate(${at[0] / dpr}px,${innerHeight - at[1] / dpr}px)` + (T > 140 ? ' scale(2.6)' : '');
+    ms.opacity = on; }
+  lens += ((ptr.down && !wait ? .09 : ptr.mouse ? .02 : 0) - lens) * Math.min(1, dt * 4);
+  // the black hole's shadow grows as matter arrives, then shrinks as it evaporates
+  const bhs = started ? .2 * smooth(cl((ph - 4.5) / .6)) * (1 - smooth(cl((T - 128) / 15))) : 0;
+  // the last thought charges while held; the new universe hits hard and decays
+  const charge = wait && ptr.down ? cl((now - Math.max(ptr.holdAt, waitSince)) / 1800) : 0;
+  chargeSnd(wait && ptr.down ? charge : -1);
+  const since = banged ? T - HOLD_T : 99, amp = reduced || paused ? 0 : charge * charge * 6 + (banged ? bangS * Math.exp(-since * 3) * 26 : 0);
+  inkDraw(T, banged ? since : -1);
+  cv.style.transform = amp > .1 ? `translate(${(Math.random() - .5) * amp}px,${(Math.random() - .5) * amp}px) scale(1.05)` : '';
+  $('wo').style.opacity = banged && !reduced ? Math.min(1, since / .25) * Math.exp(-since * 1.5) * (.35 + .3 * bangS) : 0;
+
+  gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  {
+    const bz = norm(eye), bx = norm(cross([0, 1, 0], bz)), by = cross(bz, bx);
+    gl.useProgram(bg); gl.bindVertexArray(qvao);
+    gl.uniform2f(ub.res, W, H); gl.uniform3fv(ub.bx, bx); gl.uniform3fv(ub.by, by); gl.uniform3fv(ub.bz, bz);
+    gl.uniform1f(ub.phase, ph); gl.uniform1f(ub.time, T); gl.uniform1f(ub.alpha, started ? 1 : 0); gl.uniform1f(ub.bh, bhs);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  gl.useProgram(pp); gl.bindVertexArray(vao);
+  gl.uniformMatrix4fv(up.VP, false, VP); gl.uniform1f(up.phase, ph); gl.uniform1f(up.time, T);
+  gl.uniform1f(up.ps, 13 * dpr); gl.uniform1f(up.aspect, asp); gl.uniform1f(up.NE, NE);
+  gl.uniform1f(up.pulse, started && !paused && !reduced ? pulseOf(an, fb, muted) : 0);
+  gl.uniform1f(up.lensR, started ? lens : 0); gl.uniform2f(up.lensC, ptr.ndc[0], ptr.ndc[1]);
+  // the pointer joins in only while the two minds meet; no pointer, no change
+  const tgt = started && ptr.seen && !paused ? smooth(cl((T - 62) / 2)) * (1 - smooth(cl((T - 78) / 2))) : 0;
+  touchS += (tgt - touchS) * Math.min(1, dt * 4);
+  gl.uniform4f(up.touch, ptr.ndc[0], ptr.ndc[1], touchS, reduced ? 0 : 1);
+  gl.uniform1f(up.bh, bhs); gl.uniform1f(up.bangT, HOLD_T);
+  const flash = banged ? Math.exp(-since * 2.5) * (reduced ? 1.5 : 6) : 0;
+  const B = [1.3, 1, 1.5, 1.4, 1.6, 1.3, 2.2, 1, 2.6, 2.6], bi = Math.min(8, Math.floor(ph)), boost = B[bi] + (B[bi + 1] - B[bi]) * smooth(Math.min(1, ph - bi));
+  // the last spark is a few thousand grains, not a dimmed crowd: below 1/255 per grain additive light rounds to nothing
+  const spark = started && ph >= 6.9 && !banged, nD = spark ? Math.min(nDraw, 2500 + (40000 * charge * charge | 0)) : nDraw;
+  const dim = started ? (spark ? .3 * (1 + .25 * Math.sin(now / 600)) * (1 + charge) : 1) : .5;
+  gl.uniform1f(up.alpha, (.24 + flash) * boost * dim * (spark ? 1 : (200000 / Math.min(nD, N0)) ** .5 * N0 / Math.max(nD, N0)));
+  gl.drawArrays(gl.POINTS, 0, nD);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
