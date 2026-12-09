@@ -734,21 +734,42 @@ $('pause').addEventListener('click', e => { if (e.detail) e.currentTarget.blur()
 addEventListener('keydown', e => { const d = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[e.key]; if (d && started) { e.preventDefault(); yaw += d[0]; pitchOff = cl(pitchOff + d[1], -.6, .6); } });
 addEventListener('blur', () => { ptr.down = ptr.key = false; });
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (!paused) ac.resume(); });
-$('mute').addEventListener('click', e => { if (e.detail) e.currentTarget.blur(); muted = !muted; if (VO.el) VO.el.muted = muted; $('mute').setAttribute('aria-pressed', String(muted)); if (out) out.gain.setTargetAtTime(muted ? 0 : .9, ac.currentTime, .1); });
+$('mute').addEventListener('click', e => { if (e.detail) e.currentTarget.blur(); muted = !muted; if (VO.el) VO.el.muted = muted; if (VO.g) VO.g.gain.value = muted ? 0 : 1; $('mute').setAttribute('aria-pressed', String(muted)); if (out) out.gain.setTargetAtTime(muted ? 0 : .9, ac.currentTime, .1); });
 const VOBASE = '../vo/';
 // narration voice: one short clip per line, spoken with the text (a local neural voice, rendered offline).
 // It stays silent while time is hurried, and follows Mute, Pause and its own Voice switch.
-const VO = { on: true, el: null };
+const VO = { on: true, src: null, el: null, g: null, tok: 0, buf: {} };
 // hints and cards are spoken once per run too
 const voDone = new Set();
 function voOnce(key, id) { if (voDone.has(key)) return; voDone.add(key); voPlay(id); }
-function voStop() { if (VO.el) { VO.el.pause(); VO.el = null; } if (out && ac) out.gain.setTargetAtTime(muted ? 0 : .9, ac.currentTime, .4); }
+function voStop() {
+  VO.tok++;
+  if (VO.src) { try { VO.src.stop(); } catch (e) { /* already ended */ } VO.src = null; }
+  if (VO.el) { VO.el.pause(); VO.el = null; }
+  if (out && ac) out.gain.setTargetAtTime(muted ? 0 : .9, ac.currentTime, .4);
+}
+// clips are decoded into the AudioContext the first click unlocked: browsers (Safari above all) refuse to start
+// a fresh <audio> element without a gesture, which left every line after the first one silent
+function voLoad(id) {
+  if (!(id in VO.buf)) VO.buf[id] = fetch(VOBASE + id + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(() => null);
+  return VO.buf[id];
+}
 function voPlay(id) {
   if (!VO.on || !ac || hurry > 1.5 || paused) return;
   voStop();
-  const a = new Audio(VOBASE + id + '.mp3'); a.muted = muted; VO.el = a;
-  a.addEventListener('ended', () => { if (VO.el === a) voStop(); });
-  a.play().then(() => { if (VO.el === a && out && !muted) out.gain.setTargetAtTime(.55, ac.currentTime, .25); }).catch(() => {}); // the music steps back under the voice
+  const tok = VO.tok;
+  if (!VO.g) { VO.g = ac.createGain(); VO.g.connect(ac.destination); }
+  VO.g.gain.value = muted ? 0 : 1;
+  voLoad(id).then(buf => {
+    if (tok !== VO.tok || !VO.on || paused) return;
+    if (!buf) { // file:// pages cannot fetch: fall back to a media element (may be refused without a gesture)
+      const a = new Audio(VOBASE + id + '.mp3'); a.muted = muted; VO.el = a;
+      a.addEventListener('ended', () => { if (VO.el === a) voStop(); }); a.play().catch(() => {}); return;
+    }
+    const s = ac.createBufferSource(); s.buffer = buf; s.connect(VO.g); s.start(); VO.src = s;
+    s.onended = () => { if (VO.src === s) voStop(); };
+    if (out && !muted) out.gain.setTargetAtTime(.55, ac.currentTime, .25); // the music steps back under the voice
+  });
 }
 $('voice').addEventListener('click', e => { if (e.detail) e.currentTarget.blur(); VO.on = !VO.on; $('voice').setAttribute('aria-pressed', String(!VO.on)); $('voice').textContent = VO.on ? 'Voice' : 'Voice off'; if (!VO.on) voStop(); });
 
@@ -797,7 +818,7 @@ function frame(now) {
   const holding = ptr.down && ptr.moved < 8 && now - ptr.holdAt > 350;
   hurry += ((holding && started && !wait && T < 143 && !paused ? 5 : 1) - hurry) * Math.min(1, dt * 3);
   if (holding) everHeld = true;
-  $('ff').classList.toggle('on', started && hurry > 1.5); if (hurry > 1.5 && VO.el) voStop();
+  $('ff').classList.toggle('on', started && hurry > 1.5); if (hurry > 1.5 && (VO.src || VO.el)) voStop();
   $('hold').classList.toggle('on', started && !everHeld && T >= 100 && T < 101.5); if (started && !everHeld && T >= 100 && T < 101.5) voOnce('hurry', 'h_hurry');
   if (started && !paused) T = banged ? T + dt : Math.min(HOLD_T, T + dt * hurry);
   // nobody spends it: after a while the thought spends itself
