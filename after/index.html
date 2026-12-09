@@ -708,7 +708,7 @@ function begin() { if (started) return; started = true; $('again').style.visibil
 function spend(s) { if (banged) return; banged = true; bangS = s; T = HOLD_T; abI = 0; if (!muted) bang(); }
 let lineTimer = 0;
 addEventListener('pageshow', e => { if (e.persisted) restart(); });
-function restart() { voStop(); const t0 = performance.now(); if (t0 - (restart.at || -1e9) < 1500) return; restart.at = t0; paused = false; $('pause').textContent = 'Pause'; $('pause').setAttribute('aria-pressed', 'false'); audio(); if (ac && ac.state === 'suspended') ac.resume(); clearTimeout(lineTimer); started = true; banged = false; frame.gone = false; everHeld = false; waitSince = 0; cv.style.opacity = 1; waitAt = 0; T = 0; scoreI = 0; abI = 0; lineI = -1; clkS = ''; tk.next = 0; $('line').classList.remove('on'); $('start').classList.add('gone'); }
+function restart() { voStop(); voDone.clear(); const t0 = performance.now(); if (t0 - (restart.at || -1e9) < 1500) return; restart.at = t0; paused = false; $('pause').textContent = 'Pause'; $('pause').setAttribute('aria-pressed', 'false'); audio(); if (ac && ac.state === 'suspended') ac.resume(); clearTimeout(lineTimer); started = true; banged = false; frame.gone = false; everHeld = false; waitSince = 0; cv.style.opacity = 1; waitAt = 0; T = 0; scoreI = 0; abI = 0; lineI = -1; clkS = ''; tk.next = 0; $('line').classList.remove('on'); $('start').classList.add('gone'); }
 if (jump) { started = true; $('again').style.visibility = $('pause').style.visibility = 'visible'; T = Math.min(jump, HOLD_T); scoreI = SCORE.findIndex(s => s[0] >= jump); if (scoreI < 0) scoreI = SCORE.length; $('start').classList.add('gone'); if (jump > HOLD_T) { banged = true; bangS = .5; T = jump; abI = AFTER_BANG.findIndex(s => s[0] >= jump - HOLD_T); if (abI < 0) abI = AFTER_BANG.length; } }
 
 cv.addEventListener('pointerdown', e => { ptr.down = true; ptr.moved = 0; ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.y0 = yaw; ptr.p0 = pitchOff; ptr.holdAt = performance.now(); ptr.mouse = e.pointerType === 'mouse'; ptr.seen = true; ptr.x = e.clientX / innerWidth; ptr.y = e.clientY / innerHeight; ptr.ndc = [ptr.x * 2 - 1, 1 - ptr.y * 2]; try { cv.setPointerCapture(e.pointerId); } catch {} audio(); });
@@ -739,6 +739,9 @@ const VOBASE = '../vo/';
 // narration voice: one short clip per line, spoken with the text (a local neural voice, rendered offline).
 // It stays silent while time is hurried, and follows Mute, Pause and its own Voice switch.
 const VO = { on: true, el: null };
+// hints and cards are spoken once per run too
+const voDone = new Set();
+function voOnce(key, id) { if (voDone.has(key)) return; voDone.add(key); voPlay(id); }
 function voStop() { if (VO.el) { VO.el.pause(); VO.el = null; } if (out && ac) out.gain.setTargetAtTime(muted ? 0 : .9, ac.currentTime, .4); }
 function voPlay(id) {
   if (!VO.on || !ac || hurry > 1.5 || paused) return;
@@ -795,7 +798,7 @@ function frame(now) {
   hurry += ((holding && started && !wait && T < 143 && !paused ? 5 : 1) - hurry) * Math.min(1, dt * 3);
   if (holding) everHeld = true;
   $('ff').classList.toggle('on', started && hurry > 1.5); if (hurry > 1.5 && VO.el) voStop();
-  $('hold').classList.toggle('on', started && !everHeld && T >= 100 && T < 101.5);
+  $('hold').classList.toggle('on', started && !everHeld && T >= 100 && T < 101.5); if (started && !everHeld && T >= 100 && T < 101.5) voOnce('hurry', 'h_hurry');
   if (started && !paused) T = banged ? T + dt : Math.min(HOLD_T, T + dt * hurry);
   // nobody spends it: after a while the thought spends itself
   if (wait && !waitAt) waitSince = now;
@@ -806,7 +809,7 @@ function frame(now) {
   const li = LINES.findIndex(l => T >= l[0] && T < l[1]);
   if (li !== lineI) { lineI = li; const el = $('line'); el.classList.remove('on'); clearTimeout(lineTimer); if (li >= 0) lineTimer = setTimeout(() => { if (started) voPlay(li === 14 && STAR ? 'a14s' : 'a' + String(li).padStart(2, '0')); el.innerHTML = LINES[li][2]; el.className = 'line ' + (LINES[li][3] || ''); void el.offsetWidth; el.classList.add('on'); }, 450); }
   const ck = started ? clockAt(T) : ''; if (ck !== clkS) { clkS = ck; $('clk').textContent = ck; }
-  $('spend').classList.toggle('on', wait && !ptr.down);
+  $('spend').classList.toggle('on', wait && !ptr.down); if (wait && !ptr.down && waitAt > 4) voOnce('spend', 'a_spend');
   $('next').classList.toggle('on', banged && T > HOLD_T + 22);
   const outro = banged && !jump ? cl((T - HOLD_T - 34) / 3) : 0;
   cv.style.opacity = 1 - outro;
